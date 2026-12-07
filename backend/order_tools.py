@@ -1,0 +1,135 @@
+
+from backend.database import SessionLocal
+from backend.models import ChatSession
+from backend.medicine_models import Medicine
+from backend.cart_models import CartItem
+from backend.order_models import Order, OrderItem
+
+
+def create_order(session_id: int, customer_name: str, phone_number: str, delivery_address: str):
+    customer_name = customer_name.strip()
+    phone_number = phone_number.strip()
+    delivery_address = delivery_address.strip()
+
+    if not customer_name or not phone_number or not delivery_address:
+        return {
+            "success": False,
+            "message": "Name, phone number and delivery address are required."
+        }
+
+    if len(phone_number) < 10 or len(phone_number) > 15:
+        return {
+            "success": False,
+            "message": "Please provide a valid phone number."
+        }
+
+    db = SessionLocal()
+
+    try:
+        session = db.query(ChatSession).filter(
+            ChatSession.id == session_id
+        ).first()
+
+        if session is None:
+            return {
+                "success": False,
+                "message": "Chat session not found."
+            }
+
+        cart_items = db.query(CartItem).filter(
+            CartItem.session_id == session_id
+        ).all()
+
+        if not cart_items:
+            return {
+                "success": False,
+                "message": "Your cart is empty."
+            }
+
+        total_amount = 0
+        order_items = []
+
+        for cart_item in cart_items:
+            medicine = db.query(Medicine).filter(
+                Medicine.id == cart_item.medicine_id
+            ).first()
+
+            if medicine is None:
+                return {
+                    "success": False,
+                    "message": "A medicine in your cart is no longer available."
+                }
+
+            if cart_item.quantity > medicine.stock:
+                return {
+                    "success": False,
+                    "message": f"Only {medicine.stock} units of {medicine.brand} are currently available."
+                }
+
+            subtotal = round(medicine.price * cart_item.quantity, 2)
+            total_amount += subtotal
+
+            order_items.append({
+                "medicine_id": medicine.id,
+                "medicine_name": medicine.name,
+                "brand": medicine.brand,
+                "quantity": cart_item.quantity,
+                "unit_price": medicine.price,
+                "subtotal": subtotal
+            })
+
+        order = Order(
+            session_id=session_id,
+            customer_name=customer_name,
+            phone_number=phone_number,
+            delivery_address=delivery_address,
+            total_amount=round(total_amount, 2),
+            status="Pending"
+        )
+
+        db.add(order)
+        db.flush()
+
+        for item in order_items:
+            db.add(
+                OrderItem(
+                    order_id=order.id,
+                    medicine_id=item["medicine_id"],
+                    medicine_name=item["medicine_name"],
+                    brand=item["brand"],
+                    quantity=item["quantity"],
+                    unit_price=item["unit_price"],
+                    subtotal=item["subtotal"]
+                )
+            )
+
+        db.commit()
+
+        order_id = order.id
+
+        db.query(CartItem).filter(
+            CartItem.session_id == session_id
+        ).delete(synchronize_session=False)
+
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Order created successfully.",
+            "order_id": order_id,
+            "status": "Pending",
+            "customer_name": customer_name,
+            "total_amount": round(total_amount, 2),
+            "items": order_items
+        }
+
+    except Exception as error:
+        db.rollback()
+        print("ORDER CREATION ERROR:", repr(error))
+        return {
+            "success": False,
+            "message": "Unable to create your order."
+        }
+
+    finally:
+        db.close()

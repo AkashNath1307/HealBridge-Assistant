@@ -1,0 +1,533 @@
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from backend.database import Base, engine, SessionLocal
+from backend.models import ChatSession, ChatMessage
+from backend.medicine_models import Medicine
+from backend.cart_models import CartItem
+from backend.order_models import Order, OrderItem
+from backend.appointment_models import Doctor, Appointment
+from backend.cart_tools import (
+    get_cart,
+    update_cart_quantity,
+    remove_from_cart
+)
+from backend.order_tools import create_order
+from backend.appointment_tools import (
+    book_appointment,
+    cancel_appointment,
+    reschedule_appointment
+)
+from backend.gemini_service import generate_response
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="HealBridge Assistant",
+    description="Multimodal Agentic AI System for Healthcare Assistance and Monitoring",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class ChatMessageInput(BaseModel):
+    sender: str
+    text: str
+
+
+class ChatRequest(BaseModel):
+    history: list[ChatMessageInput]
+    session_id: int | None = None
+
+
+class CartQuantityUpdate(BaseModel):
+    search_term: str
+    quantity: int
+
+
+class OrderRequest(BaseModel):
+    customer_name: str
+    phone_number: str
+    delivery_address: str
+
+
+class AppointmentRequest(BaseModel):
+    doctor_id: int
+    patient_name: str
+    phone_number: str
+    appointment_date: str
+    appointment_time: str
+
+
+class AppointmentRescheduleRequest(BaseModel):
+    new_date: str
+    new_time: str
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to HealBridge Assistant API",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+@app.get("/medicines")
+def search_medicines(q: str | None = None):
+    db = SessionLocal()
+
+    try:
+        query = db.query(Medicine)
+
+        if q:
+            search_term = f"%{q}%"
+            query = query.filter(
+                (Medicine.name.ilike(search_term)) |
+                (Medicine.brand.ilike(search_term))
+            )
+
+        medicines = query.order_by(Medicine.name.asc()).all()
+
+        return [
+            {
+                "id": medicine.id,
+                "name": medicine.name,
+                "brand": medicine.brand,
+                "category": medicine.category,
+                "description": medicine.description,
+                "price": medicine.price,
+                "stock": medicine.stock,
+                "requires_prescription": medicine.requires_prescription
+            }
+            for medicine in medicines
+        ]
+
+    finally:
+        db.close()
+
+
+@app.get("/doctors")
+def get_doctors(specialty: str | None = None):
+    db = SessionLocal()
+
+    try:
+        query = db.query(Doctor).filter(
+            Doctor.is_available == 1
+        )
+
+        if specialty:
+            query = query.filter(
+                Doctor.specialty.ilike(f"%{specialty}%")
+            )
+
+        doctors = query.order_by(Doctor.name.asc()).all()
+
+        return [
+            {
+                "id": doctor.id,
+                "name": doctor.name,
+                "specialty": doctor.specialty,
+                "qualification": doctor.qualification,
+                "consultation_fee": doctor.consultation_fee,
+                "experience_years": doctor.experience_years
+            }
+            for doctor in doctors
+        ]
+
+    finally:
+        db.close()
+
+
+@app.get("/cart/{session_id}")
+def retrieve_cart(session_id: int):
+    result = get_cart(session_id)
+
+    if not result["success"]:
+        if result["message"] == "Chat session not found.":
+            raise HTTPException(status_code=404, detail=result["message"])
+
+        raise HTTPException(status_code=500, detail=result["message"])
+
+    return result
+
+
+@app.put("/cart/{session_id}")
+def change_cart_quantity(session_id: int, request: CartQuantityUpdate):
+    result = update_cart_quantity(
+        session_id=session_id,
+        search_term=request.search_term,
+        quantity=request.quantity
+    )
+
+    if not result["success"]:
+        status_code = 404 if (
+            result["message"] in [
+                "Chat session not found.",
+                "Medicine is not in this cart.",
+                "Medicine not found in the catalogue."
+            ]
+        ) else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.delete("/cart/{session_id}/{search_term}")
+def delete_cart_item(session_id: int, search_term: str):
+    result = remove_from_cart(
+        session_id=session_id,
+        search_term=search_term
+    )
+
+    if not result["success"]:
+        status_code = 404 if (
+            result["message"] in [
+                "Chat session not found.",
+                "Medicine is not in the cart.",
+                "Medicine not found in the catalogue."
+            ]
+        ) else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.post("/orders/{session_id}")
+def place_order(session_id: int, request: OrderRequest):
+    result = create_order(
+        session_id=session_id,
+        customer_name=request.customer_name,
+        phone_number=request.phone_number,
+        delivery_address=request.delivery_address
+    )
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Chat session not found." else 400
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.get("/orders")
+def get_orders():
+    db = SessionLocal()
+
+    try:
+        orders = db.query(Order).order_by(
+            Order.created_at.desc()
+        ).all()
+
+        return [
+            {
+                "id": order.id,
+                "customer_name": order.customer_name,
+                "phone_number": order.phone_number,
+                "delivery_address": order.delivery_address,
+                "total_amount": order.total_amount,
+                "status": order.status,
+                "created_at": order.created_at,
+                "items": [
+                    {
+                        "medicine_id": item.medicine_id,
+                        "medicine_name": item.medicine_name,
+                        "brand": item.brand,
+                        "quantity": item.quantity,
+                        "unit_price": item.unit_price,
+                        "subtotal": item.subtotal
+                    }
+                    for item in order.items
+                ]
+            }
+            for order in orders
+        ]
+
+    finally:
+        db.close()
+
+
+@app.post("/appointments/{session_id}")
+def create_appointment(
+    session_id: int,
+    request: AppointmentRequest
+):
+    result = book_appointment(
+        session_id=session_id,
+        doctor_id=request.doctor_id,
+        patient_name=request.patient_name,
+        phone_number=request.phone_number,
+        appointment_date=request.appointment_date,
+        appointment_time=request.appointment_time
+    )
+
+    if not result["success"]:
+        status_code = 404 if result["message"] in [
+            "Chat session not found.",
+            "Selected doctor is not available."
+        ] else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.get("/appointments")
+def get_appointments():
+    db = SessionLocal()
+
+    try:
+        appointments = db.query(Appointment).order_by(
+            Appointment.appointment_date.asc(),
+            Appointment.appointment_time.asc()
+        ).all()
+
+        return [
+            {
+                "id": appointment.id,
+                "session_id": appointment.session_id,
+                "patient_name": appointment.patient_name,
+                "phone_number": appointment.phone_number,
+                "doctor_id": appointment.doctor_id,
+                "doctor_name": appointment.doctor.name,
+                "specialty": appointment.doctor.specialty,
+                "qualification": appointment.doctor.qualification,
+                "appointment_date": appointment.appointment_date,
+                "appointment_time": appointment.appointment_time,
+                "consultation_fee": appointment.consultation_fee,
+                "status": appointment.status,
+                "created_at": appointment.created_at
+            }
+            for appointment in appointments
+        ]
+
+    finally:
+        db.close()
+
+
+@app.get("/appointments/{appointment_id}")
+def get_appointment(appointment_id: int):
+    db = SessionLocal()
+
+    try:
+        appointment = db.query(Appointment).filter(
+            Appointment.id == appointment_id
+        ).first()
+
+        if appointment is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Appointment not found."
+            )
+
+        return {
+            "id": appointment.id,
+            "session_id": appointment.session_id,
+            "patient_name": appointment.patient_name,
+            "phone_number": appointment.phone_number,
+            "doctor_id": appointment.doctor_id,
+            "doctor_name": appointment.doctor.name,
+            "specialty": appointment.doctor.specialty,
+            "qualification": appointment.doctor.qualification,
+            "appointment_date": appointment.appointment_date,
+            "appointment_time": appointment.appointment_time,
+            "consultation_fee": appointment.consultation_fee,
+            "status": appointment.status,
+            "created_at": appointment.created_at
+        }
+
+    finally:
+        db.close()
+
+
+@app.put("/appointments/{appointment_id}/reschedule")
+def reschedule_existing_appointment(
+    appointment_id: int,
+    request: AppointmentRescheduleRequest
+):
+    result = reschedule_appointment(
+        appointment_id=appointment_id,
+        new_date=request.new_date,
+        new_time=request.new_time
+    )
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Appointment not found." else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.delete("/appointments/{appointment_id}")
+def delete_appointment(appointment_id: int):
+    result = cancel_appointment(appointment_id)
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Appointment not found." else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    if not request.history:
+        raise HTTPException(status_code=400, detail="Chat history is empty")
+
+    history = [message.model_dump() for message in request.history]
+
+    if history[-1]["sender"] != "user":
+        raise HTTPException(status_code=400, detail="Latest message must be from the user")
+
+    db = SessionLocal()
+
+    try:
+        if request.session_id is None:
+            session = ChatSession(title=history[-1]["text"][:200])
+            db.add(session)
+            db.commit()
+            db.refresh(session)
+        else:
+            session = db.query(ChatSession).filter(
+                ChatSession.id == request.session_id
+            ).first()
+
+            if session is None:
+                raise HTTPException(status_code=404, detail="Chat session not found")
+
+        db.add(ChatMessage(
+            session_id=session.id,
+            sender="user",
+            text=history[-1]["text"]
+        ))
+        db.commit()
+
+        reply = generate_response(history, session.id)
+
+        db.add(ChatMessage(
+            session_id=session.id,
+            sender="assistant",
+            text=reply
+        ))
+        db.commit()
+
+        return {
+            "session_id": session.id,
+            "reply": reply
+        }
+
+    finally:
+        db.close()
+
+
+@app.get("/chats")
+def get_chats():
+    db = SessionLocal()
+
+    try:
+        sessions = db.query(ChatSession).order_by(
+            ChatSession.created_at.desc()
+        ).all()
+
+        return [
+            {
+                "id": session.id,
+                "title": session.title,
+                "created_at": session.created_at
+            }
+            for session in sessions
+        ]
+
+    finally:
+        db.close()
+
+
+@app.get("/chats/{session_id}")
+def get_chat(session_id: int):
+    db = SessionLocal()
+
+    try:
+        session = db.query(ChatSession).filter(
+            ChatSession.id == session_id
+        ).first()
+
+        if session is None:
+            raise HTTPException(status_code=404, detail="Chat session not found")
+
+        messages = db.query(ChatMessage).filter(
+            ChatMessage.session_id == session_id
+        ).order_by(ChatMessage.id.asc()).all()
+
+        return {
+            "id": session.id,
+            "title": session.title,
+            "messages": [
+                {
+                    "id": message.id,
+                    "sender": message.sender,
+                    "text": message.text,
+                    "created_at": message.created_at
+                }
+                for message in messages
+            ]
+        }
+
+    finally:
+        db.close()
+
+
+@app.delete("/chats/{session_id}")
+def delete_chat(session_id: int):
+    db = SessionLocal()
+
+    try:
+        session = db.query(ChatSession).filter(
+            ChatSession.id == session_id
+        ).first()
+
+        if session is None:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+
+        db.delete(session)
+        db.commit()
+
+        return {
+            "message": "Conversation deleted successfully"
+        }
+
+    finally:
+        db.close()
