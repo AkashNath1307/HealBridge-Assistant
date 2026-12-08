@@ -13,10 +13,12 @@ import {
   UserRound,
   ChevronDown,
   X,
+  FlaskConical,
 } from 'lucide-react'
 
 import Orders from './pages/Orders'
 import Appointments from './pages/Appointments'
+import BloodTestBookings from './pages/BloodTestBookings'
 import HealthRecords from './pages/HealthRecords'
 import ChatHistory from './pages/ChatHistory'
 import Settings from './pages/Settings'
@@ -28,6 +30,7 @@ const navigation = [
   { name: 'Chat History', icon: History },
   { name: 'My Orders', icon: ShoppingBag },
   { name: 'Appointments', icon: CalendarDays },
+  { name: 'Blood Test Bookings', icon: FlaskConical },
   { name: 'Health Records', icon: Activity },
 ]
 
@@ -42,7 +45,6 @@ function App() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-800">
-
       {sidebarOpen && (
         <button
           className="fixed inset-0 z-40 bg-black/40 md:hidden"
@@ -192,6 +194,8 @@ function App() {
             <Orders />
           ) : activePage === 'Appointments' ? (
             <Appointments />
+          ) : activePage === 'Blood Test Bookings' ? (
+            <BloodTestBookings />
           ) : activePage === 'Health Records' ? (
             <HealthRecords />
           ) : activePage === 'Chat History' ? (

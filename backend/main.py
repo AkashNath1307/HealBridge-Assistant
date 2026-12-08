@@ -9,6 +9,13 @@ from backend.medicine_models import Medicine
 from backend.cart_models import CartItem
 from backend.order_models import Order, OrderItem
 from backend.appointment_models import Doctor, Appointment
+from backend.blood_test_models import BloodTest, BloodTestBooking, BloodTestBookingItem
+from backend.blood_test_routes import router as blood_test_router
+from backend.health_routes import router as health_router
+from backend.blood_test_tools import (
+    book_blood_test,
+    cancel_blood_test_booking
+)
 from backend.cart_tools import (
     get_cart,
     update_cart_quantity,
@@ -27,7 +34,18 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title="HealBridge Assistant",
     description="Multimodal Agentic AI System for Healthcare Assistance and Monitoring",
-    version="1.0.0"
+    version="1.0.0",
+    openapi_tags=[
+        {"name": "System", "description": "API status and system health."},
+        {"name": "Medicines", "description": "Search and retrieve medicines from the catalogue."},
+        {"name": "Doctors", "description": "Retrieve available doctors and their details."},
+        {"name": "Cart", "description": "Manage medicine cart items and quantities."},
+        {"name": "Orders", "description": "Place and retrieve medicine orders."},
+        {"name": "Appointments", "description": "Book, retrieve, cancel and reschedule doctor appointments."},
+        {"name": "Blood Tests", "description": "Browse blood tests and manage home sample collection bookings."},
+        {"name": "Health Records", "description": "Record and retrieve personal health measurements."},
+        {"name": "Chat & Sessions", "description": "Manage AI chatbot conversations and chat history."}
+    ]
 )
 
 app.add_middleware(
@@ -37,6 +55,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(blood_test_router)
+app.include_router(health_router)
 
 
 class ChatMessageInput(BaseModel):
@@ -73,7 +94,16 @@ class AppointmentRescheduleRequest(BaseModel):
     new_time: str
 
 
-@app.get("/")
+class BloodTestBookingRequest(BaseModel):
+    customer_name: str
+    phone_number: str
+    collection_address: str
+    booking_date: str
+    booking_time: str
+    test_ids: list[int]
+
+
+@app.get("/", tags=["System"])
 def home():
     return {
         "message": "Welcome to HealBridge Assistant API",
@@ -81,12 +111,12 @@ def home():
     }
 
 
-@app.get("/health")
+@app.get("/health", tags=["System"])
 def health_check():
     return {"status": "healthy"}
 
 
-@app.get("/medicines")
+@app.get("/medicines", tags=["Medicines"])
 def search_medicines(q: str | None = None):
     db = SessionLocal()
 
@@ -120,7 +150,7 @@ def search_medicines(q: str | None = None):
         db.close()
 
 
-@app.get("/doctors")
+@app.get("/doctors", tags=["Doctors"])
 def get_doctors(specialty: str | None = None):
     db = SessionLocal()
 
@@ -152,7 +182,7 @@ def get_doctors(specialty: str | None = None):
         db.close()
 
 
-@app.get("/cart/{session_id}")
+@app.get("/cart/{session_id}", tags=["Cart"])
 def retrieve_cart(session_id: int):
     result = get_cart(session_id)
 
@@ -165,7 +195,7 @@ def retrieve_cart(session_id: int):
     return result
 
 
-@app.put("/cart/{session_id}")
+@app.put("/cart/{session_id}", tags=["Cart"])
 def change_cart_quantity(session_id: int, request: CartQuantityUpdate):
     result = update_cart_quantity(
         session_id=session_id,
@@ -190,7 +220,7 @@ def change_cart_quantity(session_id: int, request: CartQuantityUpdate):
     return result
 
 
-@app.delete("/cart/{session_id}/{search_term}")
+@app.delete("/cart/{session_id}/{search_term}", tags=["Cart"])
 def delete_cart_item(session_id: int, search_term: str):
     result = remove_from_cart(
         session_id=session_id,
@@ -214,7 +244,7 @@ def delete_cart_item(session_id: int, search_term: str):
     return result
 
 
-@app.post("/orders/{session_id}")
+@app.post("/orders/{session_id}", tags=["Orders"])
 def place_order(session_id: int, request: OrderRequest):
     result = create_order(
         session_id=session_id,
@@ -233,7 +263,7 @@ def place_order(session_id: int, request: OrderRequest):
     return result
 
 
-@app.get("/orders")
+@app.get("/orders", tags=["Orders"])
 def get_orders():
     db = SessionLocal()
 
@@ -270,7 +300,7 @@ def get_orders():
         db.close()
 
 
-@app.post("/appointments/{session_id}")
+@app.post("/appointments/{session_id}", tags=["Appointments"])
 def create_appointment(
     session_id: int,
     request: AppointmentRequest
@@ -298,7 +328,7 @@ def create_appointment(
     return result
 
 
-@app.get("/appointments")
+@app.get("/appointments", tags=["Appointments"])
 def get_appointments():
     db = SessionLocal()
 
@@ -331,7 +361,7 @@ def get_appointments():
         db.close()
 
 
-@app.get("/appointments/{appointment_id}")
+@app.get("/appointments/{appointment_id}", tags=["Appointments"])
 def get_appointment(appointment_id: int):
     db = SessionLocal()
 
@@ -366,7 +396,7 @@ def get_appointment(appointment_id: int):
         db.close()
 
 
-@app.put("/appointments/{appointment_id}/reschedule")
+@app.put("/appointments/{appointment_id}/reschedule", tags=["Appointments"])
 def reschedule_existing_appointment(
     appointment_id: int,
     request: AppointmentRescheduleRequest
@@ -388,7 +418,7 @@ def reschedule_existing_appointment(
     return result
 
 
-@app.delete("/appointments/{appointment_id}")
+@app.delete("/appointments/{appointment_id}", tags=["Appointments"])
 def delete_appointment(appointment_id: int):
     result = cancel_appointment(appointment_id)
 
@@ -403,7 +433,48 @@ def delete_appointment(appointment_id: int):
     return result
 
 
-@app.post("/chat")
+@app.post("/blood-tests/book/{session_id}", tags=["Blood Tests"])
+def create_blood_test_booking(
+    session_id: int,
+    request: BloodTestBookingRequest
+):
+    result = book_blood_test(
+        session_id=session_id,
+        customer_name=request.customer_name,
+        phone_number=request.phone_number,
+        collection_address=request.collection_address,
+        booking_date=request.booking_date,
+        booking_time=request.booking_time,
+        test_ids=request.test_ids
+    )
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Chat session not found." else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.delete("/blood-tests/bookings/{booking_id}", tags=["Blood Tests"])
+def delete_blood_test_booking(booking_id: int):
+    result = cancel_blood_test_booking(booking_id)
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Blood test booking not found." else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
+
+
+@app.post("/chat", tags=["Chat & Sessions"])
 def chat(request: ChatRequest):
     if not request.history:
         raise HTTPException(status_code=400, detail="Chat history is empty")
@@ -454,7 +525,7 @@ def chat(request: ChatRequest):
         db.close()
 
 
-@app.get("/chats")
+@app.get("/chats", tags=["Chat & Sessions"])
 def get_chats():
     db = SessionLocal()
 
@@ -476,7 +547,7 @@ def get_chats():
         db.close()
 
 
-@app.get("/chats/{session_id}")
+@app.get("/chats/{session_id}", tags=["Chat & Sessions"])
 def get_chat(session_id: int):
     db = SessionLocal()
 
@@ -510,7 +581,7 @@ def get_chat(session_id: int):
         db.close()
 
 
-@app.delete("/chats/{session_id}")
+@app.delete("/chats/{session_id}", tags=["Chat & Sessions"])
 def delete_chat(session_id: int):
     db = SessionLocal()
 

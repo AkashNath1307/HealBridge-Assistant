@@ -13,6 +13,7 @@ class Order(Base):
     session_id = Column(Integer, ForeignKey("chat_sessions.id"), nullable=False)
     customer_name = Column(String(150), nullable=False)
     phone_number = Column(String(20), nullable=False)
+    customer_email = Column(String(254), nullable=True)
     delivery_address = Column(Text, nullable=False)
     total_amount = Column(Float, nullable=False)
     status = Column(String(50), default="Pending")

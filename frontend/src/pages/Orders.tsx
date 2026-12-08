@@ -37,27 +37,22 @@ function Orders() {
   const [error, setError] = useState('')
 
   const fetchOrders = async () => {
-    const sessionId = localStorage.getItem('healbridge_session_id')
-
-    if (!sessionId) {
-      setOrders([])
-      setLoading(false)
-      return
-    }
-
     try {
       setLoading(true)
       setError('')
 
-      const response = await fetch(
-        `http://127.0.0.1:8000/orders/${sessionId}`
-      )
+      const response = await fetch('http://127.0.0.1:8000/orders')
 
       if (!response.ok) {
         throw new Error('Unable to retrieve your orders.')
       }
 
-      const data = await response.json()
+      const data: Order[] = await response.json()
+
+      if (!Array.isArray(data)) {
+        throw new Error('The server returned an invalid orders response.')
+      }
+
       setOrders(data)
     } catch (err) {
       setError(

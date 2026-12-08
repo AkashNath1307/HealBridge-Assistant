@@ -6,10 +6,17 @@ from backend.cart_models import CartItem
 from backend.order_models import Order, OrderItem
 
 
-def create_order(session_id: int, customer_name: str, phone_number: str, delivery_address: str):
+def create_order(
+    session_id: int,
+    customer_name: str,
+    phone_number: str,
+    delivery_address: str,
+    customer_email: str = None
+):
     customer_name = customer_name.strip()
     phone_number = phone_number.strip()
     delivery_address = delivery_address.strip()
+    customer_email = customer_email.strip() if customer_email else None
 
     if not customer_name or not phone_number or not delivery_address:
         return {
@@ -21,6 +28,12 @@ def create_order(session_id: int, customer_name: str, phone_number: str, deliver
         return {
             "success": False,
             "message": "Please provide a valid phone number."
+        }
+
+    if customer_email and ("@" not in customer_email or "." not in customer_email.split("@")[-1]):
+        return {
+            "success": False,
+            "message": "Please provide a valid email address."
         }
 
     db = SessionLocal()
@@ -82,6 +95,7 @@ def create_order(session_id: int, customer_name: str, phone_number: str, deliver
             session_id=session_id,
             customer_name=customer_name,
             phone_number=phone_number,
+            customer_email=customer_email,
             delivery_address=delivery_address,
             total_amount=round(total_amount, 2),
             status="Pending"
@@ -119,6 +133,7 @@ def create_order(session_id: int, customer_name: str, phone_number: str, deliver
             "order_id": order_id,
             "status": "Pending",
             "customer_name": customer_name,
+            "customer_email": customer_email,
             "total_amount": round(total_amount, 2),
             "items": order_items
         }

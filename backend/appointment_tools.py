@@ -4,6 +4,7 @@ from datetime import datetime
 from backend.database import SessionLocal
 from backend.models import ChatSession
 from backend.appointment_models import Doctor, Appointment
+from backend.notification_service import send_appointment_notification
 
 
 def book_appointment(
@@ -12,11 +13,13 @@ def book_appointment(
     patient_name: str,
     phone_number: str,
     appointment_date: str,
-    appointment_time: str
+    appointment_time: str,
+    customer_email: str = None
 ):
     patient_name = patient_name.strip()
     phone_number = phone_number.strip()
     appointment_time = appointment_time.strip()
+    customer_email = customer_email.strip() if customer_email else None
 
     if not all([
         patient_name,
@@ -34,6 +37,20 @@ def book_appointment(
             "success": False,
             "message": "Please provide a valid phone number."
         }
+
+    if customer_email:
+        from email_validator import validate_email, EmailNotValidError
+
+        try:
+            customer_email = validate_email(
+                customer_email,
+                check_deliverability=False
+            ).normalized
+        except EmailNotValidError:
+            return {
+                "success": False,
+                "message": "Please provide a valid email address."
+            }
 
     try:
         selected_date = datetime.strptime(
@@ -105,6 +122,7 @@ def book_appointment(
             doctor_id=doctor_id,
             patient_name=patient_name,
             phone_number=phone_number,
+            customer_email=customer_email,
             appointment_date=appointment_date,
             appointment_time=appointment_time,
             consultation_fee=doctor.consultation_fee,
@@ -115,18 +133,45 @@ def book_appointment(
         db.commit()
         db.refresh(appointment)
 
-        return {
+        result = {
             "success": True,
             "message": "Appointment booked successfully.",
             "appointment_id": appointment.id,
             "doctor_name": doctor.name,
             "specialty": doctor.specialty,
             "patient_name": patient_name,
+            "customer_email": customer_email,
             "appointment_date": appointment_date,
             "appointment_time": appointment_time,
             "consultation_fee": doctor.consultation_fee,
             "status": appointment.status
         }
+
+        if customer_email:
+            notification_appointment = {
+                "appointment_id": appointment.id,
+                "doctor_name": doctor.name,
+                "specialty": doctor.specialty,
+                "patient_name": patient_name,
+                "appointment_date": appointment_date,
+                "appointment_time": appointment_time,
+                "consultation_fee": doctor.consultation_fee,
+                "status": appointment.status
+            }
+
+            try:
+                result["email_notification"] = send_appointment_notification(
+                    recipient=customer_email,
+                    appointment=notification_appointment
+                )
+            except Exception as error:
+                print("APPOINTMENT EMAIL ERROR:", repr(error))
+                result["email_notification"] = {
+                    "success": False,
+                    "message": "Appointment was saved, but the confirmation email could not be sent."
+                }
+
+        return result
 
     except Exception as error:
         db.rollback()

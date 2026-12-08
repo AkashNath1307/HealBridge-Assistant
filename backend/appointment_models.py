@@ -26,6 +26,7 @@ class Appointment(Base):
     doctor_id = Column(Integer, ForeignKey("doctors.id"), nullable=False)
     patient_name = Column(String(150), nullable=False)
     phone_number = Column(String(20), nullable=False)
+    customer_email = Column(String(254), nullable=True)
     appointment_date = Column(String(20), nullable=False)
     appointment_time = Column(String(30), nullable=False)
     consultation_fee = Column(Float, nullable=False)
