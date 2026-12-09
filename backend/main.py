@@ -21,7 +21,7 @@ from backend.cart_tools import (
     update_cart_quantity,
     remove_from_cart
 )
-from backend.order_tools import create_order
+from backend.order_tools import create_order, cancel_order
 from backend.appointment_tools import (
     book_appointment,
     cancel_appointment,
@@ -40,7 +40,7 @@ app = FastAPI(
         {"name": "Medicines", "description": "Search and retrieve medicines from the catalogue."},
         {"name": "Doctors", "description": "Retrieve available doctors and their details."},
         {"name": "Cart", "description": "Manage medicine cart items and quantities."},
-        {"name": "Orders", "description": "Place and retrieve medicine orders."},
+        {"name": "Orders", "description": "Place, retrieve and cancel medicine orders."},
         {"name": "Appointments", "description": "Book, retrieve, cancel and reschedule doctor appointments."},
         {"name": "Blood Tests", "description": "Browse blood tests and manage home sample collection bookings."},
         {"name": "Health Records", "description": "Record and retrieve personal health measurements."},
@@ -204,13 +204,11 @@ def change_cart_quantity(session_id: int, request: CartQuantityUpdate):
     )
 
     if not result["success"]:
-        status_code = 404 if (
-            result["message"] in [
-                "Chat session not found.",
-                "Medicine is not in this cart.",
-                "Medicine not found in the catalogue."
-            ]
-        ) else 400
+        status_code = 404 if result["message"] in [
+            "Chat session not found.",
+            "Medicine is not in this cart.",
+            "Medicine not found in the catalogue."
+        ] else 400
 
         raise HTTPException(
             status_code=status_code,
@@ -228,13 +226,11 @@ def delete_cart_item(session_id: int, search_term: str):
     )
 
     if not result["success"]:
-        status_code = 404 if (
-            result["message"] in [
-                "Chat session not found.",
-                "Medicine is not in the cart.",
-                "Medicine not found in the catalogue."
-            ]
-        ) else 400
+        status_code = 404 if result["message"] in [
+            "Chat session not found.",
+            "Medicine is not in the cart.",
+            "Medicine not found in the catalogue."
+        ] else 400
 
         raise HTTPException(
             status_code=status_code,
@@ -264,17 +260,33 @@ def place_order(session_id: int, request: OrderRequest):
 
 
 @app.get("/orders", tags=["Orders"])
-def get_orders():
+def get_orders(session_id: int | None = None):
     db = SessionLocal()
 
     try:
-        orders = db.query(Order).order_by(
+        query = db.query(Order)
+
+        if session_id is not None:
+            session = db.query(ChatSession).filter(
+                ChatSession.id == session_id
+            ).first()
+
+            if session is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Chat session not found."
+                )
+
+            query = query.filter(Order.session_id == session_id)
+
+        orders = query.order_by(
             Order.created_at.desc()
         ).all()
 
         return [
             {
                 "id": order.id,
+                "session_id": order.session_id,
                 "customer_name": order.customer_name,
                 "phone_number": order.phone_number,
                 "delivery_address": order.delivery_address,
@@ -298,6 +310,24 @@ def get_orders():
 
     finally:
         db.close()
+
+
+@app.delete("/orders/{order_id}", tags=["Orders"])
+def delete_order(order_id: int, session_id: int):
+    result = cancel_order(
+        order_id=order_id,
+        session_id=session_id
+    )
+
+    if not result["success"]:
+        status_code = 404 if result["message"] == "Order not found for this chat session." else 400
+
+        raise HTTPException(
+            status_code=status_code,
+            detail=result
+        )
+
+    return result
 
 
 @app.post("/appointments/{session_id}", tags=["Appointments"])

@@ -117,10 +117,6 @@ def create_order(
                 )
             )
 
-        db.commit()
-
-        order_id = order.id
-
         db.query(CartItem).filter(
             CartItem.session_id == session_id
         ).delete(synchronize_session=False)
@@ -130,7 +126,7 @@ def create_order(
         return {
             "success": True,
             "message": "Order created successfully.",
-            "order_id": order_id,
+            "order_id": order.id,
             "status": "Pending",
             "customer_name": customer_name,
             "customer_email": customer_email,
@@ -144,6 +140,49 @@ def create_order(
         return {
             "success": False,
             "message": "Unable to create your order."
+        }
+
+    finally:
+        db.close()
+
+
+def cancel_order(order_id: int, session_id: int):
+    db = SessionLocal()
+
+    try:
+        order = db.query(Order).filter(
+            Order.id == order_id,
+            Order.session_id == session_id
+        ).first()
+
+        if order is None:
+            return {
+                "success": False,
+                "message": "Order not found for this chat session."
+            }
+
+        if order.status != "Pending":
+            return {
+                "success": False,
+                "message": f"This order cannot be cancelled because its status is {order.status}."
+            }
+
+        order.status = "Cancelled"
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Order cancelled successfully.",
+            "order_id": order.id,
+            "status": order.status
+        }
+
+    except Exception as error:
+        db.rollback()
+        print("ORDER CANCELLATION ERROR:", repr(error))
+        return {
+            "success": False,
+            "message": "Unable to cancel your order."
         }
 
     finally:

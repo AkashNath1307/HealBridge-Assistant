@@ -49,9 +49,216 @@ type CartData = {
   grand_total: number
 }
 
+type Language = 'English' | 'Hindi' | 'Nepali'
+
 const API_URL = 'http://127.0.0.1:8000'
 
+const translations = {
+  English: {
+    newChat: 'New Chat',
+    recentConversations: 'Recent Conversations',
+    loadingChats: 'Loading chats...',
+    noConversations: 'No conversations yet',
+    deleteConversation: 'Are you sure you want to delete this conversation? This action cannot be undone.',
+    deleteError: 'Unable to delete this conversation. Please try again.',
+    cartLoadError: 'Unable to load your cart. Please try again.',
+    updateQuantityError: 'Unable to update quantity.',
+    removeMedicineError: 'Unable to remove medicine.',
+    orderError: 'Unable to place your order. Please try again.',
+    connectionError: 'Sorry, I could not connect to HealBridge. Please check whether the backend server is running.',
+    orderSuccess: 'Order placed successfully',
+    pendingConfirmation: 'Pending confirmation',
+    hello: 'Hello! How can I help you today?',
+    introduction: "I'm your HealBridge healthcare assistant. I can help you explore medicines, book appointments and manage your healthcare activities.",
+    findMedicines: 'Find Medicines',
+    searchMedicines: 'Search for medicines',
+    bookAppointment: 'Book Appointment',
+    findDoctorSlots: 'Find a doctor and available slots',
+    bookBloodTest: 'Book Blood Test',
+    homeCollection: 'Arrange a home sample collection',
+    prescriptionHelp: 'Prescription Help',
+    understandPrescription: 'Get help with a prescription',
+    responding: 'HealBridge is responding...',
+    placeholder: 'Ask HealBridge anything...',
+    send: 'Send message',
+    disclaimer: 'HealBridge provides healthcare assistance, not a medical diagnosis.',
+    yourCart: 'Your Cart',
+    item: 'item',
+    items: 'items',
+    closeCart: 'Close cart',
+    backToCart: 'Back to cart',
+    deliveryDetails: 'Delivery details',
+    checkoutDescription: 'Enter your details to place this demo order.',
+    fullName: 'Full name',
+    enterFullName: 'Enter your full name',
+    phoneNumber: 'Phone number',
+    phonePlaceholder: '10–15 digit phone number',
+    phoneTitle: 'Enter 10 to 15 digits without spaces or symbols',
+    deliveryAddress: 'Delivery address',
+    addressPlaceholder: 'House number, street, city, state and PIN code',
+    orderSummary: 'Order summary',
+    totalQuantity: 'Total quantity',
+    grandTotal: 'Grand total',
+    placingOrder: 'Placing order...',
+    placeOrder: 'Place Order',
+    demoCheckout: 'Demo checkout only. No payment or delivery is processed.',
+    loadingCart: 'Loading your cart...',
+    tryAgain: 'Try again',
+    emptyCart: 'Your cart is empty',
+    emptyCartDescription: 'Ask HealBridge to find medicines and add them to your cart.',
+    continueChatting: 'Continue chatting',
+    brand: 'Brand',
+    perUnit: 'per unit',
+    remove: 'Remove',
+    decreaseQuantity: 'Decrease quantity',
+    increaseQuantity: 'Increase quantity',
+    proceedCheckout: 'Proceed to Checkout',
+    closeOverlay: 'Close cart overlay',
+    dismissConfirmation: 'Dismiss order confirmation',
+    total: 'Grand Total',
+  },
+  Hindi: {
+    newChat: 'नई चैट',
+    recentConversations: 'हाल की बातचीत',
+    loadingChats: 'चैट लोड हो रही हैं...',
+    noConversations: 'अभी कोई बातचीत नहीं है',
+    deleteConversation: 'क्या आप वाकई इस बातचीत को हटाना चाहते हैं? यह वापस नहीं की जा सकती।',
+    deleteError: 'बातचीत हटाई नहीं जा सकी। कृपया फिर कोशिश करें।',
+    cartLoadError: 'आपकी कार्ट लोड नहीं हो सकी। कृपया फिर कोशिश करें।',
+    updateQuantityError: 'मात्रा अपडेट नहीं हो सकी।',
+    removeMedicineError: 'दवा हटाई नहीं जा सकी।',
+    orderError: 'ऑर्डर नहीं दिया जा सका। कृपया फिर कोशिश करें।',
+    connectionError: 'माफ़ कीजिए, HealBridge से कनेक्ट नहीं हो पाया। कृपया बैकएंड सर्वर चालू है या नहीं जांचें।',
+    orderSuccess: 'ऑर्डर सफलतापूर्वक दिया गया',
+    pendingConfirmation: 'पुष्टि लंबित है',
+    hello: 'नमस्ते! आज मैं आपकी कैसे मदद कर सकता हूँ?',
+    introduction: 'मैं आपका HealBridge स्वास्थ्य सहायक हूँ। मैं दवाइयाँ खोजने, डॉक्टर से अपॉइंटमेंट लेने और आपकी स्वास्थ्य संबंधी गतिविधियों में मदद कर सकता हूँ।',
+    findMedicines: 'दवाइयाँ खोजें',
+    searchMedicines: 'दवाइयाँ खोजें',
+    bookAppointment: 'अपॉइंटमेंट बुक करें',
+    findDoctorSlots: 'डॉक्टर और उपलब्ध समय खोजें',
+    bookBloodTest: 'ब्लड टेस्ट बुक करें',
+    homeCollection: 'घर से सैंपल कलेक्शन की व्यवस्था करें',
+    prescriptionHelp: 'प्रिस्क्रिप्शन सहायता',
+    understandPrescription: 'प्रिस्क्रिप्शन समझने में मदद पाएँ',
+    responding: 'HealBridge जवाब दे रहा है...',
+    placeholder: 'HealBridge से कुछ भी पूछें...',
+    send: 'मैसेज भेजें',
+    disclaimer: 'HealBridge स्वास्थ्य संबंधी सहायता देता है, मेडिकल निदान नहीं।',
+    yourCart: 'आपकी कार्ट',
+    item: 'आइटम',
+    items: 'आइटम',
+    closeCart: 'कार्ट बंद करें',
+    backToCart: 'कार्ट पर वापस जाएँ',
+    deliveryDetails: 'डिलीवरी की जानकारी',
+    checkoutDescription: 'डेमो ऑर्डर देने के लिए अपनी जानकारी भरें।',
+    fullName: 'पूरा नाम',
+    enterFullName: 'अपना पूरा नाम लिखें',
+    phoneNumber: 'फोन नंबर',
+    phonePlaceholder: '10–15 अंकों का फोन नंबर',
+    phoneTitle: 'बिना स्पेस या चिन्ह के 10 से 15 अंक दर्ज करें',
+    deliveryAddress: 'डिलीवरी का पता',
+    addressPlaceholder: 'मकान नंबर, सड़क, शहर, राज्य और पिन कोड',
+    orderSummary: 'ऑर्डर का विवरण',
+    totalQuantity: 'कुल मात्रा',
+    grandTotal: 'कुल राशि',
+    placingOrder: 'ऑर्डर दिया जा रहा है...',
+    placeOrder: 'ऑर्डर दें',
+    demoCheckout: 'यह केवल डेमो चेकआउट है। कोई भुगतान या डिलीवरी नहीं होगी।',
+    loadingCart: 'आपकी कार्ट लोड हो रही है...',
+    tryAgain: 'फिर कोशिश करें',
+    emptyCart: 'आपकी कार्ट खाली है',
+    emptyCartDescription: 'HealBridge से दवाइयाँ खोजने और कार्ट में जोड़ने के लिए कहें।',
+    continueChatting: 'चैट जारी रखें',
+    brand: 'ब्रांड',
+    perUnit: 'प्रति यूनिट',
+    remove: 'हटाएँ',
+    decreaseQuantity: 'मात्रा घटाएँ',
+    increaseQuantity: 'मात्रा बढ़ाएँ',
+    proceedCheckout: 'चेकआउट पर जाएँ',
+    closeOverlay: 'कार्ट बंद करें',
+    dismissConfirmation: 'ऑर्डर की पुष्टि हटाएँ',
+    total: 'कुल राशि',
+  },
+  Nepali: {
+    newChat: 'नयाँ कुराकानी',
+    recentConversations: 'हालका कुराकानीहरू',
+    loadingChats: 'कुराकानी लोड हुँदैछ...',
+    noConversations: 'अहिलेसम्म कुनै कुराकानी छैन',
+    deleteConversation: 'के तपाईं यो कुराकानी मेटाउन चाहनुहुन्छ? यो कार्य फिर्ता गर्न सकिँदैन।',
+    deleteError: 'कुराकानी मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+    cartLoadError: 'तपाईंको कार्ट लोड गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+    updateQuantityError: 'मात्रा अपडेट गर्न सकिएन।',
+    removeMedicineError: 'औषधि हटाउन सकिएन।',
+    orderError: 'अर्डर गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+    connectionError: 'माफ गर्नुहोस्, HealBridge सँग जडान हुन सकेन। कृपया ब्याकएन्ड सर्भर चलिरहेको छ कि छैन जाँच गर्नुहोस्।',
+    orderSuccess: 'अर्डर सफलतापूर्वक गरियो',
+    pendingConfirmation: 'पुष्टि हुन बाँकी',
+    hello: 'नमस्कार! आज म तपाईंलाई कसरी मद्दत गर्न सक्छु?',
+    introduction: 'म तपाईंको HealBridge स्वास्थ्य सहायक हुँ। म औषधि खोज्न, डाक्टरसँग अपोइन्टमेन्ट लिन र तपाईंको स्वास्थ्यसम्बन्धी गतिविधिहरू व्यवस्थापन गर्न मद्दत गर्न सक्छु।',
+    findMedicines: 'औषधि खोज्नुहोस्',
+    searchMedicines: 'औषधि खोज्नुहोस्',
+    bookAppointment: 'अपोइन्टमेन्ट लिनुहोस्',
+    findDoctorSlots: 'डाक्टर र उपलब्ध समय खोज्नुहोस्',
+    bookBloodTest: 'रगत परीक्षण बुक गर्नुहोस्',
+    homeCollection: 'घरमै नमुना संकलनको व्यवस्था गर्नुहोस्',
+    prescriptionHelp: 'प्रिस्क्रिप्सन सहायता',
+    understandPrescription: 'प्रिस्क्रिप्सन बुझ्न मद्दत लिनुहोस्',
+    responding: 'HealBridge ले जवाफ दिँदैछ...',
+    placeholder: 'HealBridge लाई केही पनि सोध्नुहोस्...',
+    send: 'सन्देश पठाउनुहोस्',
+    disclaimer: 'HealBridge ले स्वास्थ्यसम्बन्धी सहायता दिन्छ, मेडिकल निदान गर्दैन।',
+    yourCart: 'तपाईंको कार्ट',
+    item: 'वस्तु',
+    items: 'वस्तुहरू',
+    closeCart: 'कार्ट बन्द गर्नुहोस्',
+    backToCart: 'कार्टमा फर्कनुहोस्',
+    deliveryDetails: 'डेलिभरी विवरण',
+    checkoutDescription: 'डेमो अर्डर गर्न आफ्नो विवरण भर्नुहोस्।',
+    fullName: 'पूरा नाम',
+    enterFullName: 'आफ्नो पूरा नाम लेख्नुहोस्',
+    phoneNumber: 'फोन नम्बर',
+    phonePlaceholder: '१०–१५ अंकको फोन नम्बर',
+    phoneTitle: 'स्पेस वा चिन्ह बिना १० देखि १५ अंक लेख्नुहोस्',
+    deliveryAddress: 'डेलिभरी ठेगाना',
+    addressPlaceholder: 'घर नम्बर, सडक, शहर, राज्य र पिन कोड',
+    orderSummary: 'अर्डर विवरण',
+    totalQuantity: 'जम्मा मात्रा',
+    grandTotal: 'जम्मा रकम',
+    placingOrder: 'अर्डर हुँदैछ...',
+    placeOrder: 'अर्डर गर्नुहोस्',
+    demoCheckout: 'यो डेमो चेकआउट मात्र हो। कुनै भुक्तानी वा डेलिभरी हुँदैन।',
+    loadingCart: 'तपाईंको कार्ट लोड हुँदैछ...',
+    tryAgain: 'फेरि प्रयास गर्नुहोस्',
+    emptyCart: 'तपाईंको कार्ट खाली छ',
+    emptyCartDescription: 'HealBridge लाई औषधि खोज्न र कार्टमा थप्न भन्नुहोस्।',
+    continueChatting: 'कुराकानी जारी राख्नुहोस्',
+    brand: 'ब्रान्ड',
+    perUnit: 'प्रति युनिट',
+    remove: 'हटाउनुहोस्',
+    decreaseQuantity: 'मात्रा घटाउनुहोस्',
+    increaseQuantity: 'मात्रा बढाउनुहोस्',
+    proceedCheckout: 'चेकआउटमा जानुहोस्',
+    closeOverlay: 'कार्ट बन्द गर्नुहोस्',
+    dismissConfirmation: 'अर्डर पुष्टि हटाउनुहोस्',
+    total: 'जम्मा रकम',
+  },
+}
+
+function getSavedLanguage(): Language {
+  const saved = localStorage.getItem('healbridge_language')
+
+  if (saved === 'Hindi' || saved === 'Nepali' || saved === 'English') {
+    return saved
+  }
+
+  return 'English'
+}
+
 function Chat() {
+  const [language, setLanguage] = useState<Language>(getSavedLanguage)
+  const t = translations[language]
+
   const [messages, setMessages] = useState<Message[]>([])
   const [chats, setChats] = useState<ChatSession[]>([])
   const [sessionId, setSessionId] = useState<number | null>(null)
@@ -78,6 +285,20 @@ function Chat() {
 
   const hasRestoredSession = useRef(false)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const updateLanguage = () => {
+      setLanguage(getSavedLanguage())
+    }
+
+    window.addEventListener('storage', updateLanguage)
+    window.addEventListener('healbridge-language-change', updateLanguage)
+
+    return () => {
+      window.removeEventListener('storage', updateLanguage)
+      window.removeEventListener('healbridge-language-change', updateLanguage)
+    }
+  }, [])
 
   const loadChats = async () => {
     try {
@@ -111,7 +332,7 @@ function Chat() {
       setCart(data)
     } catch (error) {
       console.error('Cart error:', error)
-      setCartError('Unable to load your cart. Please try again.')
+      setCartError(t.cartLoadError)
     } finally {
       setIsLoadingCart(false)
     }
@@ -139,14 +360,14 @@ function Chat() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.detail?.message || 'Unable to update quantity.')
+        throw new Error(data.detail?.message || t.updateQuantityError)
       }
 
       setCart(data.cart)
     } catch (error) {
       console.error('Update cart error:', error)
       window.alert(
-        error instanceof Error ? error.message : 'Unable to update quantity.'
+        error instanceof Error ? error.message : t.updateQuantityError
       )
       await loadCart(sessionId)
     } finally {
@@ -172,14 +393,14 @@ function Chat() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.detail?.message || 'Unable to remove medicine.')
+        throw new Error(data.detail?.message || t.removeMedicineError)
       }
 
       setCart(data.cart)
     } catch (error) {
       console.error('Remove cart item error:', error)
       window.alert(
-        error instanceof Error ? error.message : 'Unable to remove medicine.'
+        error instanceof Error ? error.message : t.removeMedicineError
       )
       await loadCart(sessionId)
     } finally {
@@ -208,9 +429,7 @@ function Chat() {
   }
 
   const deleteChat = async (id: number) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this conversation? This action cannot be undone.'
-    )
+    const confirmed = window.confirm(t.deleteConversation)
 
     if (!confirmed) return
 
@@ -238,7 +457,7 @@ function Chat() {
       }
     } catch (error) {
       console.error('Delete chat error:', error)
-      window.alert('Unable to delete this conversation. Please try again.')
+      window.alert(t.deleteError)
     }
   }
 
@@ -267,7 +486,7 @@ function Chat() {
 
       if (!response.ok) {
         const detail = typeof data.detail === 'string' ? data.detail : data.detail?.message
-        throw new Error(detail || 'Unable to place your order. Please try again.')
+        throw new Error(detail || t.orderError)
       }
 
       setOrderConfirmation({
@@ -290,7 +509,7 @@ function Chat() {
       await loadChats()
     } catch (error) {
       console.error('Place order error:', error)
-      setCheckoutError(error instanceof Error ? error.message : 'Unable to place your order.')
+      setCheckoutError(error instanceof Error ? error.message : t.orderError)
     } finally {
       setIsPlacingOrder(false)
     }
@@ -414,7 +633,7 @@ function Chat() {
         ...previous,
         {
           id: Date.now() + 1,
-          text: 'Sorry, I could not connect to HealBridge. Please check whether the backend server is running.',
+          text: t.connectionError,
           sender: 'assistant',
         },
       ])
@@ -443,38 +662,38 @@ function Chat() {
   }
 
   return (
-    <div className="relative flex h-[calc(100vh-5rem)] min-h-0 flex-1 overflow-hidden bg-slate-50">
-      <aside className="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white p-4 md:flex">
+    <div className="relative flex h-[calc(100vh-5rem)] min-h-0 flex-1 overflow-hidden bg-[#f3f8f5]">
+      <aside className="hidden w-[248px] flex-shrink-0 flex-col border-r border-[#e2ece5] bg-[#f8fbf8] p-4 md:flex">
         <button
           onClick={startNewChat}
-          className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+          className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#167c70] to-[#236b60] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(22,124,112,0.18)] transition hover:-translate-y-0.5 hover:shadow-lg"
         >
           <Plus size={18} />
-          New Chat
+          {t.newChat}
         </button>
 
-        <div className="mb-3 mt-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mb-3 mt-7 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#82958a]">
           <MessageSquare size={15} />
-          Recent Conversations
+          {t.recentConversations}
         </div>
 
         <div className="flex-1 space-y-2 overflow-y-auto">
           {isLoadingChats ? (
-            <p className="text-sm text-slate-400">Loading chats...</p>
+            <p className="text-sm text-slate-400">{t.loadingChats}</p>
           ) : chats.length === 0 ? (
-            <p className="text-sm text-slate-400">No conversations yet</p>
+            <p className="text-sm text-slate-400">{t.noConversations}</p>
           ) : (
             chats.map((chat) => (
               <div
                 key={chat.id}
-                className={`flex items-center gap-1 rounded-lg ${
-                  sessionId === chat.id ? 'bg-teal-50' : 'hover:bg-slate-100'
+                className={`flex items-center gap-1 rounded-xl border border-transparent ${
+                  sessionId === chat.id ? 'border-[#d7e9df] bg-[#eaf4ed]' : 'hover:bg-[#edf4ef]'
                 }`}
               >
                 <button
                   onClick={() => loadChat(chat.id)}
                   title={chat.title}
-                  className={`min-w-0 flex-1 truncate px-3 py-3 text-left text-sm transition ${
+                  className={`min-w-0 flex-1 truncate px-3 py-2.5 text-left text-[12px] transition ${
                     sessionId === chat.id
                       ? 'font-medium text-teal-700'
                       : 'text-slate-600'
@@ -485,9 +704,9 @@ function Chat() {
 
                 <button
                   onClick={() => deleteChat(chat.id)}
-                  title="Delete conversation"
-                  aria-label={`Delete ${chat.title}`}
-                  className="mr-2 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                  title={t.deleteConversation}
+                  aria-label={`${t.deleteConversation} ${chat.title}`}
+                  className="mr-1 rounded-lg p-1.5 text-[#9aaba1] transition hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -498,11 +717,11 @@ function Chat() {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-end border-b border-slate-200 bg-white px-4 py-3 sm:px-8">
+        <div className="flex items-center justify-end border-b border-[#e5eee7] bg-[#f8fbf8]/90 px-4 py-2.5 sm:px-7">
           <button
             onClick={() => setIsCartOpen(true)}
-            aria-label="Open shopping cart"
-            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+            aria-label={t.yourCart}
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#dce9e0] bg-white text-[#315b50] shadow-sm transition hover:border-[#9bc9b5] hover:bg-[#edf6ef] hover:text-[#167c70]"
           >
             <ShoppingCart size={21} />
             {cart.total_items > 0 && (
@@ -514,17 +733,17 @@ function Chat() {
         </div>
 
         {orderConfirmation && (
-          <div className="mx-4 mt-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:mx-8">
+          <div className="mx-4 mt-3 flex items-start gap-3 rounded-2xl border border-[#cce6d5] bg-[#edf8f0] p-3.5 sm:mx-7">
             <CheckCircle2 className="mt-0.5 flex-shrink-0 text-emerald-600" size={22} />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-emerald-800">Order placed successfully</p>
+              <p className="font-semibold text-emerald-800">{t.orderSuccess}</p>
               <p className="mt-1 text-sm text-emerald-700">
-                Order #{orderConfirmation.order_id} · ₹{Number(orderConfirmation.total_amount).toFixed(2)} · Pending confirmation
+                Order #{orderConfirmation.order_id} · ₹{Number(orderConfirmation.total_amount).toFixed(2)} · {t.pendingConfirmation}
               </p>
             </div>
             <button
               onClick={() => setOrderConfirmation(null)}
-              aria-label="Dismiss order confirmation"
+              aria-label={t.dismissConfirmation}
               className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
             >
               <X size={17} />
@@ -534,99 +753,116 @@ function Chat() {
 
         <div
           ref={messagesContainerRef}
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-8"
+          className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_rgba(216,237,224,0.45),_transparent_52%)] px-4 py-6 sm:px-7 sm:py-7"
         >
-          <div className="mx-auto w-full max-w-3xl">
+          <div className="mx-auto w-full max-w-4xl">
             {messages.length === 0 ? (
-              <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-                <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-100 text-teal-700">
-                  <HeartPulse size={34} />
+              <div className="relative flex min-h-[58vh] flex-col items-center justify-center overflow-hidden rounded-[28px] border border-[#e1ece4] bg-white/80 px-5 py-9 text-center shadow-[0_18px_55px_rgba(39,87,67,0.06)] sm:px-10">
+                <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e4f2e8]/70 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#e8f2ed]/80 blur-3xl" />
+
+                <div className="relative mb-5 flex h-[58px] w-[58px] items-center justify-center rounded-[20px] bg-gradient-to-br from-[#d9efe2] to-[#edf6ef] text-[#167c70] shadow-inner">
+                  <HeartPulse size={30} />
                 </div>
 
-                <h2 className="text-2xl font-bold text-slate-800 sm:text-3xl">
-                  Hello! How can I help you today?
+                <div className="relative mb-2 rounded-full border border-[#dcebe1] bg-[#f1f8f3] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#54806b]">
+                  Your health, made simpler
+                </div>
+
+                <h2 className="relative text-[22px] font-bold tracking-[-0.04em] text-[#1d4037] sm:text-[25px]">
+                  {t.hello}
                 </h2>
 
-                <p className="mt-3 max-w-lg text-sm leading-6 text-slate-500 sm:text-base">
-                  I'm your HealBridge healthcare assistant. I can help you
-                  explore medicines, book appointments and manage your
-                  healthcare activities.
+                <p className="relative mt-2.5 max-w-xl text-[13px] leading-6 text-[#71847a]">
+                  {t.introduction}
                 </p>
 
-                <div className="mt-9 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="relative mt-7 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     onClick={() => startConversation('I want to find a medicine')}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                    className="group flex items-center gap-3 rounded-2xl border border-[#e2ece5] bg-[#fbfdfb] p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#a8d1bc] hover:bg-[#f1f8f3] hover:shadow-[0_10px_24px_rgba(34,91,66,0.08)]"
                   >
-                    <Pill className="text-teal-600" size={23} />
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#e7f3eb] text-[#167c70] transition group-hover:bg-[#d9ede1]">
+                      <Pill size={21} />
+                    </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Find Medicines</p>
-                      <p className="mt-1 text-xs text-slate-500">Search for medicines</p>
+                      <p className="text-[12px] font-semibold text-[#29483d]">{t.findMedicines}</p>
+                      <p className="mt-1 text-[11px] text-[#82938a]">{t.searchMedicines}</p>
                     </div>
                   </button>
 
                   <button
                     onClick={() => startConversation('I want to book a doctor appointment')}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                    className="group flex items-center gap-3 rounded-2xl border border-[#e2ece5] bg-[#fbfdfb] p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#a8d1bc] hover:bg-[#f1f8f3] hover:shadow-[0_10px_24px_rgba(34,91,66,0.08)]"
                   >
-                    <CalendarDays className="text-teal-600" size={23} />
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#edf0e7] text-[#71834e] transition group-hover:bg-[#e3ead8]">
+                      <CalendarDays size={21} />
+                    </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Book Appointment</p>
-                      <p className="mt-1 text-xs text-slate-500">Find a doctor and available slots</p>
+                      <p className="text-[12px] font-semibold text-[#29483d]">{t.bookAppointment}</p>
+                      <p className="mt-1 text-[11px] text-[#82938a]">{t.findDoctorSlots}</p>
                     </div>
                   </button>
 
                   <button
                     onClick={() => startConversation('I want to book a blood test')}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                    className="group flex items-center gap-3 rounded-2xl border border-[#e2ece5] bg-[#fbfdfb] p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#a8d1bc] hover:bg-[#f1f8f3] hover:shadow-[0_10px_24px_rgba(34,91,66,0.08)]"
                   >
-                    <TestTube className="text-teal-600" size={23} />
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#e8f0f3] text-[#477c8a] transition group-hover:bg-[#dcebef]">
+                      <TestTube size={21} />
+                    </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Book Blood Test</p>
-                      <p className="mt-1 text-xs text-slate-500">Arrange a home sample collection</p>
+                      <p className="text-[12px] font-semibold text-[#29483d]">{t.bookBloodTest}</p>
+                      <p className="mt-1 text-[11px] text-[#82938a]">{t.homeCollection}</p>
                     </div>
                   </button>
 
                   <button
                     onClick={() => startConversation('I need help understanding my prescription')}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                    className="group flex items-center gap-3 rounded-2xl border border-[#e2ece5] bg-[#fbfdfb] p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#a8d1bc] hover:bg-[#f1f8f3] hover:shadow-[0_10px_24px_rgba(34,91,66,0.08)]"
                   >
-                    <Paperclip className="text-teal-600" size={23} />
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#f3ede4] text-[#a17b4e] transition group-hover:bg-[#eee3d5]">
+                      <Paperclip size={21} />
+                    </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Prescription Help</p>
-                      <p className="mt-1 text-xs text-slate-500">Get help with a prescription</p>
+                      <p className="text-[12px] font-semibold text-[#29483d]">{t.prescriptionHelp}</p>
+                      <p className="mt-1 text-[11px] text-[#82938a]">{t.understandPrescription}</p>
                     </div>
                   </button>
                 </div>
+
+                <p className="relative mt-7 text-[10px] font-medium tracking-wide text-[#9aaa9f]">
+                  A simpler way to manage your healthcare
+                </p>
               </div>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`flex items-start gap-3 ${
+                    className={`flex items-start gap-2.5 ${
                       message.sender === 'user' ? 'flex-row-reverse' : ''
                     }`}
                   >
                     <div
-                      className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full ${
+                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[13px] ${
                         message.sender === 'user'
-                          ? 'bg-slate-200 text-slate-700'
-                          : 'bg-teal-100 text-teal-700'
+                          ? 'bg-[#e2ebe5] text-[#456052]'
+                          : 'bg-[#dff0e5] text-[#167c70]'
                       }`}
                     >
                       {message.sender === 'user' ? (
-                        <UserRound size={19} />
+                        <UserRound size={17} />
                       ) : (
-                        <Bot size={19} />
+                        <Bot size={18} />
                       )}
                     </div>
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ${
+                      className={`max-w-[85%] rounded-[20px] px-4 py-3 text-[13px] leading-[1.7] shadow-sm ${
                         message.sender === 'user'
-                          ? 'bg-teal-600 text-white'
-                          : 'border border-slate-200 bg-white text-slate-700'
+                          ? 'rounded-br-md bg-gradient-to-br from-[#167c70] to-[#236b60] text-white shadow-[0_8px_20px_rgba(22,124,112,0.14)]'
+                          : 'rounded-bl-md border border-[#e2ece5] bg-white text-[#40594e]'
                       }`}
                     >
                       {message.sender === 'assistant' ? (
@@ -646,7 +882,7 @@ function Chat() {
                               </ol>
                             ),
                             strong: ({ children }) => (
-                              <strong className="font-semibold text-slate-800">
+                              <strong className="font-semibold text-[#29483d]">
                                 {children}
                               </strong>
                             ),
@@ -663,13 +899,13 @@ function Chat() {
 
                 {isLoading && (
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                      <Bot size={19} />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[13px] bg-[#dff0e5] text-[#167c70]">
+                      <Bot size={18} />
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
+                    <div className="flex items-center gap-2 rounded-2xl border border-[#e2ece5] bg-white px-4 py-3 text-[12px] text-[#82938a] shadow-sm">
                       <LoaderCircle size={16} className="animate-spin" />
-                      HealBridge is responding...
+                      {t.responding}
                     </div>
                   </div>
                 )}
@@ -678,9 +914,9 @@ function Chat() {
           </div>
         </div>
 
-        <div className="flex-shrink-0 border-t border-slate-200 bg-white px-4 py-4 sm:px-8">
-          <div className="mx-auto w-full max-w-3xl">
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-sm focus-within:border-teal-400">
+        <div className="flex-shrink-0 border-t border-[#e3ece5] bg-[#f9fcf9] px-4 py-3 sm:px-7">
+          <div className="mx-auto w-full max-w-4xl">
+            <div className="flex items-end gap-2 overflow-hidden rounded-[22px] border border-[#dce9e0] bg-white p-2 shadow-[0_8px_28px_rgba(37,82,60,0.07)] transition focus-within:border-[#83bda3] focus-within:shadow-[0_0_0_3px_rgba(131,189,163,0.15)]">
               <textarea
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -690,53 +926,53 @@ function Chat() {
                     sendMessage()
                   }
                 }}
-                placeholder="Ask HealBridge anything..."
+                placeholder={t.placeholder}
                 rows={1}
-                className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                className="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-[14px] border-0 bg-transparent px-3 py-2.5 text-[13px] text-[#29483d] outline-none ring-0 placeholder:text-[#9aaba1] focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
               />
 
               <button
                 onClick={sendMessage}
                 disabled={!input.trim() || isLoading}
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Send message"
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[14px] bg-[#167c70] text-white shadow-sm transition hover:bg-[#105e55] disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={t.send}
               >
-                <Send size={19} />
+                <Send size={18} />
               </button>
             </div>
 
-            <p className="mt-3 text-center text-xs text-slate-400">
-              HealBridge provides healthcare assistance, not a medical diagnosis.
+            <p className="mt-2 text-center text-[10px] text-[#9aaa9f]">
+              {t.disclaimer}
             </p>
           </div>
         </div>
       </div>
 
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#183d32]/10 backdrop-blur-[2px]">
           <button
             onClick={() => setIsCartOpen(false)}
-            aria-label="Close cart overlay"
+            aria-label={t.closeOverlay}
             className="absolute inset-0 bg-slate-900/30"
           />
 
-          <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-5">
+          <div className="relative flex h-full w-full max-w-md flex-col border-l border-[#e2ece5] bg-[#fbfdfb] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e3ece5] px-5 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e7f3eb] text-[#167c70]">
                   <ShoppingCart size={21} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-800">Your Cart</h2>
-                  <p className="text-xs text-slate-500">
-                    {cart.total_items} item{cart.total_items !== 1 ? 's' : ''}
+                  <h2 className="text-base font-bold text-[#29483d]">{t.yourCart}</h2>
+                  <p className="text-[11px] text-[#82938a]">
+                    {cart.total_items} {cart.total_items !== 1 ? t.items : t.item}
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={() => setIsCartOpen(false)}
-                aria-label="Close cart"
+                aria-label={t.closeCart}
                 className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               >
                 <X size={21} />
@@ -751,19 +987,19 @@ function Chat() {
                       setIsCheckoutOpen(false)
                       setCheckoutError('')
                     }}
-                    className="mb-5 flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-teal-700"
+                    className="mb-5 flex items-center gap-2 text-[12px] font-medium text-[#62776c] hover:text-teal-700"
                   >
-                    <ArrowLeft size={17} /> Back to cart
+                    <ArrowLeft size={17} /> {t.backToCart}
                   </button>
 
                   <div className="mb-5">
-                    <h3 className="text-lg font-bold text-slate-800">Delivery details</h3>
-                    <p className="mt-1 text-sm text-slate-500">Enter your details to place this demo order.</p>
+                    <h3 className="text-base font-bold text-[#29483d]">{t.deliveryDetails}</h3>
+                    <p className="mt-1 text-[12px] text-[#82938a]">{t.checkoutDescription}</p>
                   </div>
 
                   <form onSubmit={handlePlaceOrder} className="space-y-4">
                     <div>
-                      <label htmlFor="checkout-name" className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
+                      <label htmlFor="checkout-name" className="mb-1.5 block text-[13px] font-medium text-[#40594e]">{t.fullName}</label>
                       <input
                         id="checkout-name"
                         type="text"
@@ -772,13 +1008,13 @@ function Chat() {
                         required
                         maxLength={150}
                         autoComplete="name"
-                        placeholder="Enter your full name"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        placeholder={t.enterFullName}
+                        className="w-full rounded-xl border border-[#dce8df] bg-[#fbfdfb] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#70ad91] focus:ring-2 focus:ring-[#e1f1e7]"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="checkout-phone" className="mb-1.5 block text-sm font-medium text-slate-700">Phone number</label>
+                      <label htmlFor="checkout-phone" className="mb-1.5 block text-[13px] font-medium text-[#40594e]">{t.phoneNumber}</label>
                       <input
                         id="checkout-phone"
                         type="tel"
@@ -790,14 +1026,14 @@ function Chat() {
                         pattern="[0-9]{10,15}"
                         inputMode="numeric"
                         autoComplete="tel"
-                        placeholder="10–15 digit phone number"
-                        title="Enter 10 to 15 digits without spaces or symbols"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        placeholder={t.phonePlaceholder}
+                        title={t.phoneTitle}
+                        className="w-full rounded-xl border border-[#dce8df] bg-[#fbfdfb] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#70ad91] focus:ring-2 focus:ring-[#e1f1e7]"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="checkout-address" className="mb-1.5 block text-sm font-medium text-slate-700">Delivery address</label>
+                      <label htmlFor="checkout-address" className="mb-1.5 block text-[13px] font-medium text-[#40594e]">{t.deliveryAddress}</label>
                       <textarea
                         id="checkout-address"
                         value={deliveryAddress}
@@ -806,71 +1042,71 @@ function Chat() {
                         maxLength={1000}
                         rows={3}
                         autoComplete="street-address"
-                        placeholder="House number, street, city, state and PIN code"
-                        className="w-full resize-y rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        placeholder={t.addressPlaceholder}
+                        className="w-full resize-y rounded-xl border border-[#dce8df] bg-[#fbfdfb] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#70ad91] focus:ring-2 focus:ring-[#e1f1e7]"
                       />
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 p-4">
-                      <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
-                        <MapPin size={16} className="text-teal-600" /> Order summary
+                    <div className="rounded-xl bg-[#f0f6f1] p-4">
+                      <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#40594e]">
+                        <MapPin size={16} className="text-teal-600" /> {t.orderSummary}
                       </div>
-                      <div className="flex justify-between text-sm text-slate-500">
-                        <span>Total quantity</span>
+                      <div className="flex justify-between text-[12px] text-[#82938a]">
+                        <span>{t.totalQuantity}</span>
                         <span>{cart.total_items}</span>
                       </div>
-                      <div className="mt-2 flex justify-between font-semibold text-slate-800">
-                        <span>Grand total</span>
+                      <div className="mt-2 flex justify-between text-[13px] font-semibold text-[#29483d]">
+                        <span>{t.grandTotal}</span>
                         <span>₹{cart.grand_total.toFixed(2)}</span>
                       </div>
                     </div>
 
                     {checkoutError && (
-                      <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checkoutError}</p>
+                      <p role="alert" className="rounded-lg bg-red-50 p-3 text-[12px] text-red-700">{checkoutError}</p>
                     )}
 
                     <button
                       type="submit"
                       disabled={isPlacingOrder || cart.items.length === 0}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-[#105e55] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isPlacingOrder && <LoaderCircle size={17} className="animate-spin" />}
-                      {isPlacingOrder ? 'Placing order...' : `Place Order · ₹${cart.grand_total.toFixed(2)}`}
+                      {isPlacingOrder ? t.placingOrder : `${t.placeOrder} · ₹${cart.grand_total.toFixed(2)}`}
                     </button>
-                    <p className="text-center text-xs text-slate-400">Demo checkout only. No payment or delivery is processed.</p>
+                    <p className="text-center text-[10px] text-[#9aaa9f]">{t.demoCheckout}</p>
                   </form>
                 </div>
               ) : isLoadingCart ? (
-                <div className="flex h-40 items-center justify-center gap-2 text-sm text-slate-500">
+                <div className="flex h-40 items-center justify-center gap-2 text-[12px] text-[#82938a]">
                   <LoaderCircle size={18} className="animate-spin" />
-                  Loading your cart...
+                  {t.loadingCart}
                 </div>
               ) : cartError ? (
                 <div className="py-12 text-center">
-                  <p className="text-sm text-red-600">{cartError}</p>
+                  <p className="text-[12px] text-red-600">{cartError}</p>
                   {sessionId !== null && (
                     <button
                       onClick={() => loadCart(sessionId)}
-                      className="mt-4 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
+                      className="mt-4 rounded-lg bg-[#167c70] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#105e55]"
                     >
-                      Try again
+                      {t.tryAgain}
                     </button>
                   )}
                 </div>
               ) : cart.items.length === 0 ? (
                 <div className="flex h-64 flex-col items-center justify-center text-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ef] text-[#9aaba1]">
                     <ShoppingCart size={29} />
                   </div>
-                  <h3 className="font-semibold text-slate-800">Your cart is empty</h3>
-                  <p className="mt-2 max-w-xs text-sm text-slate-500">
-                    Ask HealBridge to find medicines and add them to your cart.
+                  <h3 className="text-[13px] font-semibold text-[#29483d]">{t.emptyCart}</h3>
+                  <p className="mt-2 max-w-xs text-[12px] text-[#82938a]">
+                    {t.emptyCartDescription}
                   </p>
                   <button
                     onClick={() => setIsCartOpen(false)}
-                    className="mt-5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700"
+                    className="mt-5 rounded-xl bg-[#167c70] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#105e55]"
                   >
-                    Continue chatting
+                    {t.continueChatting}
                   </button>
                 </div>
               ) : (
@@ -882,42 +1118,42 @@ function Chat() {
                     return (
                       <div
                         key={`${item.medicine}-${item.brand}-${index}`}
-                        className="rounded-xl border border-slate-200 p-4"
+                        className="rounded-2xl border border-[#e1ebe4] bg-white p-4 shadow-[0_5px_18px_rgba(35,78,56,0.04)]"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[#e7f3eb] text-[#167c70]">
                             <Pill size={22} />
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-semibold text-slate-800">
+                            <h3 className="text-[13px] font-semibold text-[#29483d]">
                               {item.medicine}
                             </h3>
-                            <p className="mt-1 text-xs text-slate-500">
-                              Brand: {item.brand}
+                            <p className="mt-1 text-[11px] text-[#82938a]">
+                              {t.brand}: {item.brand}
                             </p>
-                            <p className="mt-2 text-xs text-slate-500">
-                              ₹{item.unit_price.toFixed(2)} per unit
+                            <p className="mt-2 text-[11px] text-[#82938a]">
+                              ₹{item.unit_price.toFixed(2)} {t.perUnit}
                             </p>
                           </div>
 
-                          <p className="whitespace-nowrap text-sm font-bold text-slate-800">
+                          <p className="whitespace-nowrap text-[13px] font-bold text-[#29483d]">
                             ₹{item.subtotal.toFixed(2)}
                           </p>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                        <div className="mt-4 flex items-center justify-between border-t border-[#edf2ee] pt-3">
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => updateCartQuantity(item, item.quantity - 1)}
                               disabled={isUpdating || updatingCartItem !== null || item.quantity <= 1}
-                              aria-label={`Decrease ${item.medicine} quantity`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              aria-label={`${t.decreaseQuantity} ${item.medicine}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1ebe4] text-[#62776c] transition hover:bg-[#edf4ef] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Minus size={15} />
                             </button>
 
-                            <span className="min-w-6 text-center text-sm font-semibold text-slate-800">
+                            <span className="min-w-6 text-center text-[12px] font-semibold text-[#29483d]">
                               {isUpdating ? (
                                 <LoaderCircle size={15} className="mx-auto animate-spin" />
                               ) : (
@@ -928,8 +1164,8 @@ function Chat() {
                             <button
                               onClick={() => updateCartQuantity(item, item.quantity + 1)}
                               disabled={isUpdating || updatingCartItem !== null}
-                              aria-label={`Increase ${item.medicine} quantity`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
+                              aria-label={`${t.increaseQuantity} ${item.medicine}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1ebe4] text-[#62776c] transition hover:bg-[#edf6ef] hover:text-[#167c70] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Plus size={15} />
                             </button>
@@ -938,10 +1174,10 @@ function Chat() {
                           <button
                             onClick={() => removeCartItem(item)}
                             disabled={isUpdating || updatingCartItem !== null}
-                            className="flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Trash2 size={15} />
-                            Remove
+                            {t.remove}
                           </button>
                         </div>
                       </div>
@@ -952,17 +1188,17 @@ function Chat() {
             </div>
 
             {cart.items.length > 0 && !isLoadingCart && !cartError && (
-              <div className="border-t border-slate-200 bg-white p-5">
+              <div className="border-t border-[#e3ece5] bg-white p-5">
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="text-sm text-slate-500">Total quantity</span>
-                  <span className="text-sm font-semibold text-slate-800">
+                  <span className="text-[12px] text-[#82938a]">{t.totalQuantity}</span>
+                  <span className="text-[12px] font-semibold text-[#29483d]">
                     {cart.total_items}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">Grand Total</span>
-                  <span className="text-2xl font-bold text-teal-700">
+                  <span className="text-[13px] font-semibold text-[#29483d]">{t.total}</span>
+                  <span className="text-xl font-bold text-[#167c70]">
                     ₹{cart.grand_total.toFixed(2)}
                   </span>
                 </div>
@@ -972,9 +1208,9 @@ function Chat() {
                     setCheckoutError('')
                     setIsCheckoutOpen(true)
                   }}
-                  className="mt-5 w-full rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+                  className="mt-5 w-full rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-[#105e55]"
                 >
-                  Proceed to Checkout
+                  {t.proceedCheckout}
                 </button>
               </div>
             )}
