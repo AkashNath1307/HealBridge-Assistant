@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 import {
@@ -91,6 +90,8 @@ const translations = {
     checkoutDescription: 'Enter your details to place this demo order.',
     fullName: 'Full name',
     enterFullName: 'Enter your full name',
+    emailAddress: 'Email address (optional)',
+    emailPlaceholder: 'Enter your email for order confirmation',
     phoneNumber: 'Phone number',
     phonePlaceholder: '10–15 digit phone number',
     phoneTitle: 'Enter 10 to 15 digits without spaces or symbols',
@@ -154,6 +155,8 @@ const translations = {
     checkoutDescription: 'डेमो ऑर्डर देने के लिए अपनी जानकारी भरें।',
     fullName: 'पूरा नाम',
     enterFullName: 'अपना पूरा नाम लिखें',
+    emailAddress: 'ईमेल पता (वैकल्पिक)',
+    emailPlaceholder: 'ऑर्डर की पुष्टि के लिए ईमेल दर्ज करें',
     phoneNumber: 'फोन नंबर',
     phonePlaceholder: '10–15 अंकों का फोन नंबर',
     phoneTitle: 'बिना स्पेस या चिन्ह के 10 से 15 अंक दर्ज करें',
@@ -217,6 +220,8 @@ const translations = {
     checkoutDescription: 'डेमो अर्डर गर्न आफ्नो विवरण भर्नुहोस्।',
     fullName: 'पूरा नाम',
     enterFullName: 'आफ्नो पूरा नाम लेख्नुहोस्',
+    emailAddress: 'इमेल ठेगाना (वैकल्पिक)',
+    emailPlaceholder: 'अर्डर पुष्टि गर्न इमेल लेख्नुहोस्',
     phoneNumber: 'फोन नम्बर',
     phonePlaceholder: '१०–१५ अंकको फोन नम्बर',
     phoneTitle: 'स्पेस वा चिन्ह बिना १० देखि १५ अंक लेख्नुहोस्',
@@ -277,6 +282,7 @@ function Chat() {
   const [updatingCartItem, setUpdatingCartItem] = useState<string | null>(null)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
   const [customerName, setCustomerName] = useState('')
+  const [customerEmail, setCustomerEmail] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
@@ -477,6 +483,7 @@ function Chat() {
         },
         body: JSON.stringify({
           customer_name: customerName.trim(),
+          customer_email: customerEmail.trim() || null,
           phone_number: phoneNumber.trim(),
           delivery_address: deliveryAddress.trim(),
         }),
@@ -502,6 +509,7 @@ function Chat() {
       })
 
       setCustomerName('')
+      setCustomerEmail('')
       setPhoneNumber('')
       setDeliveryAddress('')
       setIsCheckoutOpen(false)
@@ -1033,6 +1041,20 @@ function Chat() {
                     </div>
 
                     <div>
+                      <label htmlFor="checkout-email" className="mb-1.5 block text-[13px] font-medium text-[#40594e]">{t.emailAddress}</label>
+                      <input
+                        id="checkout-email"
+                        type="email"
+                        value={customerEmail}
+                        onChange={(event) => setCustomerEmail(event.target.value)}
+                        maxLength={254}
+                        autoComplete="email"
+                        placeholder={t.emailPlaceholder}
+                        className="w-full rounded-xl border border-[#dce8df] bg-[#fbfdfb] px-3 py-2.5 text-[13px] outline-none transition focus:border-[#70ad91] focus:ring-2 focus:ring-[#e1f1e7]"
+                      />
+                    </div>
+
+                    <div>
                       <label htmlFor="checkout-address" className="mb-1.5 block text-[13px] font-medium text-[#40594e]">{t.deliveryAddress}</label>
                       <textarea
                         id="checkout-address"
@@ -1068,152 +1090,148 @@ function Chat() {
                     <button
                       type="submit"
                       disabled={isPlacingOrder || cart.items.length === 0}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-[#105e55] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#105e55] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isPlacingOrder && <LoaderCircle size={17} className="animate-spin" />}
-                      {isPlacingOrder ? t.placingOrder : `${t.placeOrder} · ₹${cart.grand_total.toFixed(2)}`}
+                      {isPlacingOrder ? (
+                        <>
+                          <LoaderCircle size={17} className="animate-spin" />
+                          {t.placingOrder}
+                        </>
+                      ) : (
+                        t.placeOrder
+                      )}
                     </button>
+
                     <p className="text-center text-[10px] text-[#9aaa9f]">{t.demoCheckout}</p>
                   </form>
                 </div>
-              ) : isLoadingCart ? (
-                <div className="flex h-40 items-center justify-center gap-2 text-[12px] text-[#82938a]">
-                  <LoaderCircle size={18} className="animate-spin" />
-                  {t.loadingCart}
-                </div>
-              ) : cartError ? (
-                <div className="py-12 text-center">
-                  <p className="text-[12px] text-red-600">{cartError}</p>
-                  {sessionId !== null && (
-                    <button
-                      onClick={() => loadCart(sessionId)}
-                      className="mt-4 rounded-lg bg-[#167c70] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#105e55]"
-                    >
-                      {t.tryAgain}
-                    </button>
-                  )}
-                </div>
-              ) : cart.items.length === 0 ? (
-                <div className="flex h-64 flex-col items-center justify-center text-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ef] text-[#9aaba1]">
-                    <ShoppingCart size={29} />
-                  </div>
-                  <h3 className="text-[13px] font-semibold text-[#29483d]">{t.emptyCart}</h3>
-                  <p className="mt-2 max-w-xs text-[12px] text-[#82938a]">
-                    {t.emptyCartDescription}
-                  </p>
-                  <button
-                    onClick={() => setIsCartOpen(false)}
-                    className="mt-5 rounded-xl bg-[#167c70] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#105e55]"
-                  >
-                    {t.continueChatting}
-                  </button>
-                </div>
               ) : (
-                <div className="space-y-4">
-                  {cart.items.map((item, index) => {
-                    const itemKey = `${item.medicine}-${item.brand}`
-                    const isUpdating = updatingCartItem === itemKey
-
-                    return (
-                      <div
-                        key={`${item.medicine}-${item.brand}-${index}`}
-                        className="rounded-2xl border border-[#e1ebe4] bg-white p-4 shadow-[0_5px_18px_rgba(35,78,56,0.04)]"
+                <>
+                  {isLoadingCart ? (
+                    <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-[#82938a]">
+                      <LoaderCircle size={17} className="animate-spin" />
+                      {t.loadingCart}
+                    </div>
+                  ) : cartError ? (
+                    <div className="py-10 text-center">
+                      <p className="text-[13px] text-red-600">{cartError}</p>
+                      <button
+                        onClick={() => sessionId !== null && loadCart(sessionId)}
+                        className="mt-3 rounded-lg bg-[#167c70] px-4 py-2 text-[12px] font-semibold text-white"
                       >
-                        <div className="flex items-start gap-3">
-                          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[#e7f3eb] text-[#167c70]">
-                            <Pill size={22} />
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-[13px] font-semibold text-[#29483d]">
-                              {item.medicine}
-                            </h3>
-                            <p className="mt-1 text-[11px] text-[#82938a]">
-                              {t.brand}: {item.brand}
-                            </p>
-                            <p className="mt-2 text-[11px] text-[#82938a]">
-                              ₹{item.unit_price.toFixed(2)} {t.perUnit}
-                            </p>
-                          </div>
-
-                          <p className="whitespace-nowrap text-[13px] font-bold text-[#29483d]">
-                            ₹{item.subtotal.toFixed(2)}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-[#edf2ee] pt-3">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => updateCartQuantity(item, item.quantity - 1)}
-                              disabled={isUpdating || updatingCartItem !== null || item.quantity <= 1}
-                              aria-label={`${t.decreaseQuantity} ${item.medicine}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1ebe4] text-[#62776c] transition hover:bg-[#edf4ef] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <Minus size={15} />
-                            </button>
-
-                            <span className="min-w-6 text-center text-[12px] font-semibold text-[#29483d]">
-                              {isUpdating ? (
-                                <LoaderCircle size={15} className="mx-auto animate-spin" />
-                              ) : (
-                                item.quantity
-                              )}
-                            </span>
-
-                            <button
-                              onClick={() => updateCartQuantity(item, item.quantity + 1)}
-                              disabled={isUpdating || updatingCartItem !== null}
-                              aria-label={`${t.increaseQuantity} ${item.medicine}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1ebe4] text-[#62776c] transition hover:bg-[#edf6ef] hover:text-[#167c70] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <Plus size={15} />
-                            </button>
-                          </div>
-
-                          <button
-                            onClick={() => removeCartItem(item)}
-                            disabled={isUpdating || updatingCartItem !== null}
-                            className="flex items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <Trash2 size={15} />
-                            {t.remove}
-                          </button>
-                        </div>
+                        {t.tryAgain}
+                      </button>
+                    </div>
+                  ) : cart.items.length === 0 ? (
+                    <div className="py-12 text-center">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e7f3eb] text-[#167c70]">
+                        <ShoppingCart size={25} />
                       </div>
-                    )
-                  })}
-                </div>
+                      <h3 className="mt-4 text-base font-semibold text-[#29483d]">{t.emptyCart}</h3>
+                      <p className="mt-2 text-[12px] leading-5 text-[#82938a]">{t.emptyCartDescription}</p>
+                      <button
+                        onClick={() => setIsCartOpen(false)}
+                        className="mt-5 rounded-xl bg-[#167c70] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#105e55]"
+                      >
+                        {t.continueChatting}
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-3">
+                        {cart.items.map((item) => {
+                          const itemKey = `${item.medicine}-${item.brand}`
+                          const isUpdating = updatingCartItem === itemKey
+
+                          return (
+                            <div
+                              key={itemKey}
+                              className="rounded-2xl border border-[#e2ece5] bg-white p-4 shadow-sm"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <h3 className="truncate text-[13px] font-semibold text-[#29483d]">{item.medicine}</h3>
+                                  <p className="mt-1 text-[11px] text-[#82938a]">{t.brand}: {item.brand}</p>
+                                  <p className="mt-2 text-[12px] font-medium text-[#456052]">
+                                    ₹{Number(item.unit_price).toFixed(2)} {t.perUnit}
+                                  </p>
+                                </div>
+
+                                <button
+                                  onClick={() => removeCartItem(item)}
+                                  disabled={isUpdating || updatingCartItem !== null}
+                                  aria-label={`${t.remove} ${item.medicine}`}
+                                  className="rounded-lg p-2 text-[#9aaba1] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                                >
+                                  {isUpdating ? (
+                                    <LoaderCircle size={16} className="animate-spin" />
+                                  ) : (
+                                    <Trash2 size={16} />
+                                  )}
+                                </button>
+                              </div>
+
+                              <div className="mt-4 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={() => updateCartQuantity(item, item.quantity - 1)}
+                                    disabled={item.quantity <= 1 || updatingCartItem !== null}
+                                    aria-label={t.decreaseQuantity}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce9e0] text-[#456052] transition hover:bg-[#edf6ef] disabled:opacity-40"
+                                  >
+                                    <Minus size={14} />
+                                  </button>
+
+                                  <span className="min-w-6 text-center text-[13px] font-semibold text-[#29483d]">
+                                    {item.quantity}
+                                  </span>
+
+                                  <button
+                                    onClick={() => updateCartQuantity(item, item.quantity + 1)}
+                                    disabled={updatingCartItem !== null}
+                                    aria-label={t.increaseQuantity}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce9e0] text-[#456052] transition hover:bg-[#edf6ef] disabled:opacity-40"
+                                  >
+                                    <Plus size={14} />
+                                  </button>
+                                </div>
+
+                                <p className="text-[13px] font-bold text-[#29483d]">
+                                  ₹{Number(item.subtotal).toFixed(2)}
+                                </p>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      <div className="mt-5 rounded-2xl border border-[#dce9e0] bg-[#f0f6f1] p-4">
+                        <div className="flex justify-between text-[12px] text-[#82938a]">
+                          <span>{t.totalQuantity}</span>
+                          <span>{cart.total_items}</span>
+                        </div>
+                        <div className="mt-2 flex justify-between text-[14px] font-bold text-[#29483d]">
+                          <span>{t.total}</span>
+                          <span>₹{cart.grand_total.toFixed(2)}</span>
+                        </div>
+
+                        <button
+                          onClick={() => {
+                            setIsCheckoutOpen(true)
+                            setCheckoutError('')
+                          }}
+                          disabled={updatingCartItem !== null}
+                          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#105e55] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {t.proceedCheckout}
+                          <ArrowLeft size={16} className="rotate-180" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </>
               )}
             </div>
-
-            {cart.items.length > 0 && !isLoadingCart && !cartError && (
-              <div className="border-t border-[#e3ece5] bg-white p-5">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-[12px] text-[#82938a]">{t.totalQuantity}</span>
-                  <span className="text-[12px] font-semibold text-[#29483d]">
-                    {cart.total_items}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-[#29483d]">{t.total}</span>
-                  <span className="text-xl font-bold text-[#167c70]">
-                    ₹{cart.grand_total.toFixed(2)}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => {
-                    setCheckoutError('')
-                    setIsCheckoutOpen(true)
-                  }}
-                  className="mt-5 w-full rounded-xl bg-[#167c70] px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-[#105e55]"
-                >
-                  {t.proceedCheckout}
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}

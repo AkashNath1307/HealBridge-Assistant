@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -22,6 +21,7 @@ from backend.cart_tools import (
     remove_from_cart
 )
 from backend.order_tools import create_order, cancel_order
+from backend.notification_service import send_order_notification
 from backend.appointment_tools import (
     book_appointment,
     cancel_appointment,
@@ -79,6 +79,7 @@ class OrderRequest(BaseModel):
     customer_name: str
     phone_number: str
     delivery_address: str
+    customer_email: str | None = None
 
 
 class AppointmentRequest(BaseModel):
@@ -87,6 +88,7 @@ class AppointmentRequest(BaseModel):
     phone_number: str
     appointment_date: str
     appointment_time: str
+    customer_email: str | None = None
 
 
 class AppointmentRescheduleRequest(BaseModel):
@@ -101,6 +103,7 @@ class BloodTestBookingRequest(BaseModel):
     booking_date: str
     booking_time: str
     test_ids: list[int]
+    customer_email: str | None = None
 
 
 @app.get("/", tags=["System"])
@@ -246,7 +249,8 @@ def place_order(session_id: int, request: OrderRequest):
         session_id=session_id,
         customer_name=request.customer_name,
         phone_number=request.phone_number,
-        delivery_address=request.delivery_address
+        delivery_address=request.delivery_address,
+        customer_email=request.customer_email
     )
 
     if not result["success"]:
@@ -255,6 +259,29 @@ def place_order(session_id: int, request: OrderRequest):
             status_code=status_code,
             detail=result
         )
+
+    customer_email = result.get("customer_email")
+
+    if customer_email:
+        notification_order = {
+            "order_id": result["order_id"],
+            "customer_name": result["customer_name"],
+            "status": result["status"],
+            "total_amount": result["total_amount"],
+            "delivery_address": request.delivery_address
+        }
+
+        try:
+            result["email_notification"] = send_order_notification(
+                recipient=customer_email,
+                order=notification_order
+            )
+        except Exception as error:
+            print("ORDER EMAIL ERROR:", repr(error))
+            result["email_notification"] = {
+                "success": False,
+                "message": "Order was saved, but the confirmation email could not be sent."
+            }
 
     return result
 
@@ -341,7 +368,8 @@ def create_appointment(
         patient_name=request.patient_name,
         phone_number=request.phone_number,
         appointment_date=request.appointment_date,
-        appointment_time=request.appointment_time
+        appointment_time=request.appointment_time,
+        customer_email=request.customer_email
     )
 
     if not result["success"]:
@@ -475,7 +503,8 @@ def create_blood_test_booking(
         collection_address=request.collection_address,
         booking_date=request.booking_date,
         booking_time=request.booking_time,
-        test_ids=request.test_ids
+        test_ids=request.test_ids,
+        customer_email=request.customer_email
     )
 
     if not result["success"]:
@@ -587,7 +616,7 @@ def get_chat(session_id: int):
         ).first()
 
         if session is None:
-            raise HTTPException(status_code=404, detail="Chat session not found")
+            raise HTTPException(status_code=404, detail="Conversation not found")
 
         messages = db.query(ChatMessage).filter(
             ChatMessage.session_id == session_id

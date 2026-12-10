@@ -7,7 +7,6 @@ import {
   Stethoscope,
   RefreshCw,
   Phone,
-  IndianRupee,
   AlertCircle,
   CheckCircle2,
   LoaderCircle,
@@ -19,7 +18,8 @@ import {
   CalendarX,
   ChevronRight,
   Activity,
-  ShieldCheck
+  ShieldCheck,
+  IndianRupee
 } from 'lucide-react'
 
 interface Appointment {
@@ -286,6 +286,13 @@ function Appointments() {
     appointment => appointment.status.toLowerCase() === 'cancelled'
   )
 
+  const totalAppointmentValue = appointments
+    .filter(appointment => appointment.status.toLowerCase() !== 'cancelled')
+    .reduce(
+      (total, appointment) => total + (Number(appointment.consultation_fee) || 0),
+      0
+    )
+
   const filteredAppointments = useMemo(() => {
     return appointments
       .filter(appointment => {
@@ -300,7 +307,6 @@ function Appointments() {
 
         if (activeFilter === 'Completed') return status === 'completed'
         if (activeFilter === 'Cancelled') return status === 'cancelled'
-
         if (activeFilter === 'Pending') return status === 'pending'
         if (activeFilter === 'Confirmed') return status === 'confirmed'
 
@@ -407,6 +413,27 @@ function Appointments() {
             </div>
             <p className="mt-3 text-2xl font-bold tracking-tight text-[#173c38]">{cancelledAppointments.length}</p>
             <p className="mt-1 text-xs text-[#82938c]">Cancelled visits</p>
+          </div>
+        </section>
+
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e4ece5] bg-white px-5 py-5 shadow-[0_3px_14px_rgba(31,71,57,0.035)] sm:px-6">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#82938c]">
+              Appointment Summary
+            </p>
+            <p className="mt-2 text-2xl font-bold tracking-tight text-[#173c38]">
+              ₹{totalAppointmentValue.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </p>
+            <p className="mt-1 text-xs text-[#82938c]">
+              Total value of non-cancelled appointments
+            </p>
+          </div>
+
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e7f2ed] text-[#167c70]">
+            <IndianRupee size={23} />
           </div>
         </section>
 
@@ -607,7 +634,7 @@ function Appointments() {
                       <div className="rounded-xl bg-[#f8faf8] px-3 py-2 text-right">
                         <p className="text-[9px] text-[#91a198]">Consultation fee</p>
                         <p className="mt-0.5 text-sm font-bold text-[#176d63]">
-                          ₹{appointment.consultation_fee.toFixed(2)}
+                          ₹{Number(appointment.consultation_fee || 0).toFixed(2)}
                         </p>
                       </div>
                     </div>

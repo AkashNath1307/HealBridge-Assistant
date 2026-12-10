@@ -25,6 +25,8 @@ def send_email(recipient: str, subject: str, body: str, html_body: str | None = 
             "message": "Recipient, subject and message body are required."
         }
 
+    recipient = recipient.strip()
+
     message = EmailMessage()
     message["From"] = smtp_email
     message["To"] = recipient
@@ -38,16 +40,24 @@ def send_email(recipient: str, subject: str, body: str, html_body: str | None = 
         with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
             server.starttls()
             server.login(smtp_email, smtp_password)
-            server.send_message(message)
+
+            refused_recipients = server.send_message(message)
+
+            if refused_recipients:
+                print("EMAIL RECIPIENT REFUSED:", refused_recipients)
+                return {
+                    "success": False,
+                    "message": "The email server refused the recipient address."
+                }
 
         return {
             "success": True,
-            "message": "Email sent successfully."
+            "message": "Email accepted by the SMTP server."
         }
 
     except Exception as error:
         print("EMAIL SENDING ERROR:", repr(error))
         return {
             "success": False,
-            "message": "Unable to send email. Check the SMTP configuration."
+            "message": "Unable to send email. Check the SMTP configuration and recipient address."
         }

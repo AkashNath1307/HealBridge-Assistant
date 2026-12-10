@@ -216,6 +216,13 @@ function BloodTestBookings() {
     (booking) => booking.status.toLowerCase() === 'completed'
   ).length
 
+  const totalBookingValue = bookings
+    .filter((booking) => booking.status.toLowerCase() !== 'cancelled')
+    .reduce(
+      (total, booking) => total + (Number(booking.total_amount) || 0),
+      0
+    )
+
   const filteredBookings = useMemo(() => {
     if (filter === 'All') return bookings
 
@@ -358,6 +365,24 @@ function BloodTestBookings() {
           <p className="mt-1 text-2xl font-bold tracking-tight text-[#6685b3]">
             {completedBookings}
           </p>
+        </div>
+      </div>
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e4ede6] bg-white px-5 py-5 shadow-[0_3px_14px_rgba(23,60,56,0.025)] sm:px-6">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#82958c]">
+            Booking Summary
+          </p>
+          <p className="mt-2 text-2xl font-bold tracking-tight text-[#173c38]">
+            ₹{formatAmount(totalBookingValue)}
+          </p>
+          <p className="mt-1 text-xs text-[#82958c]">
+            Total value of non-cancelled bookings
+          </p>
+        </div>
+
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e9f4ed] text-[#167c70]">
+          <IndianRupee size={23} />
         </div>
       </div>
 
